@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile & Orders | Linh Boutique</title>
+    <meta name="description" content="Manage personal details, change password, and review order history.">
+    <meta name="author" content="Linh Boutique">
+    <meta name="robots" content="index, follow">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="top-bar">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>Free standard shipping on all orders over $100</div>
+                <div class="d-flex gap-3">
+                    <span><i class="fa-regular fa-envelope me-1"></i>contact@linhboutique.com</span>
+                    <span><i class="fa-solid fa-phone me-1"></i>+84 123 456 789</span>
+                </div>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">Linh Boutique</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="clothing.html">Clothing</a></li>
+                        <li class="nav-item"><a class="nav-link" href="footwear.html">Footwear</a></li>
+                        <li class="nav-item"><a class="nav-link" href="accessories.html">Accessories</a></li>
+                        <li class="nav-item"><a class="nav-link" href="about.html">About &amp; Contact</a></li>
+                    </ul>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form id="global-search-form" class="input-group input-group-sm navbar-search-form" role="search">
+                            <input type="text" id="global-search-input" class="form-control" placeholder="Search keyword..." aria-label="Search products">
+                            <button type="submit" class="btn btn-outline-boutique" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </form>
+                        <div id="guest-actions" class="d-flex align-items-center gap-2">
+                            <a href="login.html" class="btn btn-outline-boutique btn-sm">Login</a>
+                            <a href="register.html" class="btn btn-boutique btn-sm py-1 px-3">Register</a>
+                        </div>
+                        <div id="user-actions" class="d-none align-items-center gap-2">
+                            <a href="profile.html" class="btn btn-outline-boutique btn-sm d-inline-flex align-items-center gap-1 active" title="View My Profile">
+                                <i class="fa-regular fa-user"></i><span id="display-username">User</span>
+                            </a>
+                            <button type="button" id="btn-logout" class="btn btn-outline-danger btn-sm">Logout</button>
+                        </div>
+                        <a href="cart.html" id="btn-open-cart" class="btn btn-outline-boutique btn-sm position-relative" aria-label="Shopping Cart">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+            <section class="page-header">
+                <div class="container">
+                    <span class="hero-subtitle">Customer Account</span>
+                    <h1 class="h2 fw-bold mt-1 mb-2">My Profile &amp; Orders</h1>
+                    <p class="text-secondary mb-0">Manage your personal details, shipping address, password, and order history.</p>
+                </div>
+            </section>
+            <section class="py-5">
+                <div class="container">
+                    <div id="profile-guest-view" class="">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8 col-lg-6">
+                                <div class="auth-card text-center py-5">
+                                    <i class="fa-regular fa-circle-user fa-3x mb-3" style="color: #9e6d4e;"></i>
+                                    <h2 class="h4 fw-bold mb-2">Please Sign In to View Your Profile</h2>
+                                    <p class="text-secondary small mb-4">Log in to access your saved delivery address, update account details, and review your Linh Boutique order history.</p>
+                                    <div class="d-flex justify-content-center gap-3">
+                                        <a href="login.html" class="btn btn-boutique" target="_blank" rel="noopener noreferrer">Login Now</a>
+                                        <a href="register.html" class="btn btn-outline-boutique" target="_blank" rel="noopener noreferrer">Create Account</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="profile-auth-view" class="d-none">
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-4">
+                                <div class="summary-card text-center mb-4">
+                                    <div id="profile-avatar" class="profile-avatar mx-auto mb-3">LB</div>
+                                    <h2 id="profile-display-name" class="h5 fw-bold mb-1">Customer Name</h2>
+                                    <p id="profile-display-email" class="small text-secondary mb-3">email@example.com</p>
+                                    <span class="badge bg-dark-subtle text-dark border mb-4 px-3 py-2">Linh Boutique Member</span>
+
+                                    <div class="row g-2 text-center border-top pt-3 mb-4">
+                                        <div class="col-6 border-end">
+                                            <div id="profile-order-count" class="h5 fw-bold mb-0" style="color: #9e6d4e;">0</div>
+                                            <div class="small text-secondary">Total Orders</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div id="profile-total-spent" class="h5 fw-bold mb-0" style="color: #9e6d4e;">$0.00</div>
+                                            <div class="small text-secondary">Total Spent</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <a href="cart.html" class="btn btn-outline-boutique btn-sm" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-bag-shopping me-1"></i>View Shopping Cart</a>
+                                        <a href="clothing.html" class="btn btn-outline-boutique btn-sm" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-shirt me-1"></i>Continue Shopping</a>
+                                        <button type="button" id="profile-btn-logout" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-8">
+                                <div class="border rounded-3 p-4 bg-white mb-4">
+                                    <h2 class="h5 fw-bold border-bottom pb-3 mb-3">Personal Information</h2>
+                                    <div id="profile-update-message" class="d-none"></div>
+
+                                    <form id="profile-update-form" novalidate="">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="profile-username" class="form-label small fw-semibold">Full Name</label>
+                                                <input type="text" id="profile-username" class="form-control" required="">
+                                                <div id="profile-username-error" class="invalid-feedback"></div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="profile-email" class="form-label small fw-semibold">Email Address</label>
+                                                <input type="email" id="profile-email" class="form-control bg-light" readonly="">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="profile-phone" class="form-label small fw-semibold">Phone Number</label>
+                                                <input type="tel" id="profile-phone" class="form-control" placeholder="+84 912 345 678">
+                                                <div id="profile-phone-error" class="invalid-feedback"></div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="profile-address" class="form-label small fw-semibold">Default Shipping Address</label>
+                                                <input type="text" id="profile-address" class="form-control" placeholder="Street, District, City">
+                                                <div id="profile-address-error" class="invalid-feedback"></div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <button type="submit" class="btn btn-boutique btn-sm px-4">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="border rounded-3 p-4 bg-white mb-4">
+                                    <h2 class="h5 fw-bold border-bottom pb-3 mb-3">Change Password</h2>
+                                    <div id="password-update-message" class="d-none"></div>
+
+                                    <form id="password-update-form" novalidate="">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label for="current-password" class="form-label small fw-semibold">Current Password</label>
+                                                <input type="password" id="current-password" class="form-control" required="">
+                                                <div id="current-password-error" class="invalid-feedback"></div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="new-password" class="form-label small fw-semibold">New Password</label>
+                                                <input type="password" id="new-password" class="form-control" placeholder="Min. 6 chars" required="">
+                                                <div id="new-password-error" class="invalid-feedback"></div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="confirm-new-password" class="form-label small fw-semibold">Confirm New Password</label>
+                                                <input type="password" id="confirm-new-password" class="form-control" required="">
+                                                <div id="confirm-new-password-error" class="invalid-feedback"></div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <button type="submit" class="btn btn-outline-boutique btn-sm px-4">Update Password</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="border rounded-3 p-4 bg-white">
+                                    <h2 class="h5 fw-bold border-bottom pb-3 mb-3">My Order History</h2>
+                                    <div id="profile-orders-container"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        
+    </main>
+
+<footer class="footer-section">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-secondary">
+                <div class="col-lg-4">
+                    <h2 class="h5 text-white fw-bold text-uppercase mb-3" style="letter-spacing: 2px;">Linh Boutique</h2>
+                    <p class="small mb-0">Minimalist clothing, footwear, and everyday accessories designed for comfort and timeless style.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h3 class="h6 text-white fw-semibold mb-3">Shop</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="clothing.html" class="" target="_blank" rel="noopener noreferrer">Clothing</a></li>
+                        <li><a href="footwear.html" class="" target="_blank" rel="noopener noreferrer">Footwear</a></li>
+                        <li><a href="accessories.html" class="" target="_blank" rel="noopener noreferrer">Accessories</a></li>
+                        <li><a href="search.html" class="" target="_blank" rel="noopener noreferrer">Search Products</a></li>
+                        <li><a href="cart.html" class="" target="_blank" rel="noopener noreferrer">Shopping Cart</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Customer Care</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="about.html" class="" target="_blank" rel="noopener noreferrer">About &amp; Contact</a></li>
+                        <li><a href="profile.html" class="" target="_blank" rel="noopener noreferrer">My Profile &amp; Orders</a></li>
+                        <li><a href="login.html" class="" target="_blank" rel="noopener noreferrer">Login / Register</a></li>
+                        <li>Free Shipping Over $100</li>
+                        <li>30-Day Easy Returns</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Contact</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li>120 Trang Tien, Hanoi</li>
+                        <li>contact@linhboutique.com</li>
+                        <li>+84 123 456 789</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center small text-secondary">
+                <span>© 2026 Linh Boutique. All rights reserved.</span>
+                <span>Minimalist Fashion Store</span>
+            </div>
+        </div>
+    </footer>
+
+<div class="modal fade" id="authNoticeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Login Required</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="auth-notice-text" class="mb-0 text-secondary">Please log in to add items to your cart and place orders.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <a href="login.html" id="btn-auth-notice-login" class="btn btn-boutique btn-sm">Go to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/product-detail.js"></script>
+    <script src="js/search-filter.js"></script>
+    <script src="js/forms.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About & Contact | Linh Boutique</title>
+    <meta name="description" content="Learn about Linh Boutique Hanoi flagship store and send us a message.">
+    <meta name="author" content="Linh Boutique">
+    <meta name="robots" content="index, follow">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="top-bar">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>Free standard shipping on all orders over $100</div>
+                <div class="d-flex gap-3">
+                    <span><i class="fa-regular fa-envelope me-1"></i>contact@linhboutique.com</span>
+                    <span><i class="fa-solid fa-phone me-1"></i>+84 123 456 789</span>
+                </div>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">Linh Boutique</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="clothing.html">Clothing</a></li>
+                        <li class="nav-item"><a class="nav-link" href="footwear.html">Footwear</a></li>
+                        <li class="nav-item"><a class="nav-link" href="accessories.html">Accessories</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="about.html">About &amp; Contact</a></li>
+                    </ul>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form id="global-search-form" class="input-group input-group-sm navbar-search-form" role="search">
+                            <input type="text" id="global-search-input" class="form-control" placeholder="Search keyword..." aria-label="Search products">
+                            <button type="submit" class="btn btn-outline-boutique" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </form>
+                        <div id="guest-actions" class="d-flex align-items-center gap-2">
+                            <a href="login.html" class="btn btn-outline-boutique btn-sm">Login</a>
+                            <a href="register.html" class="btn btn-boutique btn-sm py-1 px-3">Register</a>
+                        </div>
+                        <div id="user-actions" class="d-none align-items-center gap-2">
+                            <a href="profile.html" class="btn btn-outline-boutique btn-sm d-inline-flex align-items-center gap-1" title="View My Profile">
+                                <i class="fa-regular fa-user"></i><span id="display-username">User</span>
+                            </a>
+                            <button type="button" id="btn-logout" class="btn btn-outline-danger btn-sm">Logout</button>
+                        </div>
+                        <a href="cart.html" id="btn-open-cart" class="btn btn-outline-boutique btn-sm position-relative" aria-label="Shopping Cart">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+            <section class="page-header">
+                <div class="container">
+                    <span class="hero-subtitle">Our Story</span>
+                    <h1 class="h2 fw-bold mt-1 mb-2">About Linh Boutique</h1>
+                    <p class="text-secondary mb-0">Minimalist silhouettes, honest materials, and thoughtful everyday design.</p>
+                </div>
+            </section>
+            <section class="py-5">
+                <div class="container">
+                    <div class="row g-5 align-items-start">
+                        <div class="col-lg-6">
+                            <h2 class="h4 fw-bold mb-3">Designed to Outlast Trends</h2>
+                            <p class="text-secondary" style="line-height: 1.75;">
+                                Founded with a passion for understated elegance, Linh Boutique curates essential wardrobe staples that move effortlessly from workdays to weekends. Every garment and pair of shoes is selected for its durability, comfort, and timeless color palette.
+                            </p>
+                            <div class="detail-specs-box mt-4">
+                                <h3 class="h6 fw-bold mb-3">Visit Our Flagship Store</h3>
+                                <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+                                    <li><i class="fa-solid fa-location-dot me-2 text-dark"></i>120 Trang Tien Street, Hoan Kiem, Hanoi, Vietnam</li>
+                                    <li><i class="fa-regular fa-clock me-2 text-dark"></i>Mon – Sun: 09:00 AM – 09:30 PM</li>
+                                    <li><i class="fa-regular fa-envelope me-2 text-dark"></i>contact@linhboutique.com</li>
+                                    <li><i class="fa-solid fa-phone me-2 text-dark"></i>+84 123 456 789</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="summary-card">
+                                <h2 class="h5 fw-bold mb-3">Send Us a Message</h2>
+                                <div id="contact-message" class="alert alert-success py-2 small d-none"></div>
+                                <form id="contact-form" novalidate="">
+                                    <div class="mb-3">
+                                        <label for="contact-name" class="form-label small fw-semibold">Your Name</label>
+                                        <input type="text" id="contact-name" class="form-control" placeholder="Enter your full name" required="">
+                                        <div id="contact-name-error" class="invalid-feedback"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contact-email" class="form-label small fw-semibold">Email Address</label>
+                                        <input type="email" id="contact-email" class="form-control" placeholder="you@example.com" required="">
+                                        <div id="contact-email-error" class="invalid-feedback"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contact-text" class="form-label small fw-semibold">Message</label>
+                                        <textarea id="contact-text" class="form-control" rows="4" placeholder="How can we help you? (min. 10 characters)" required=""></textarea>
+                                        <div id="contact-text-error" class="invalid-feedback"></div>
+                                    </div>
+                                    <button type="submit" class="btn btn-boutique">Send Message</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        
+    </main>
+
+<footer class="footer-section">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-secondary">
+                <div class="col-lg-4">
+                    <h2 class="h5 text-white fw-bold text-uppercase mb-3" style="letter-spacing: 2px;">Linh Boutique</h2>
+                    <p class="small mb-0">Minimalist clothing, footwear, and everyday accessories designed for comfort and timeless style.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h3 class="h6 text-white fw-semibold mb-3">Shop</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="clothing.html" class="" target="_blank" rel="noopener noreferrer">Clothing</a></li>
+                        <li><a href="footwear.html" class="" target="_blank" rel="noopener noreferrer">Footwear</a></li>
+                        <li><a href="accessories.html" class="" target="_blank" rel="noopener noreferrer">Accessories</a></li>
+                        <li><a href="search.html" class="" target="_blank" rel="noopener noreferrer">Search Products</a></li>
+                        <li><a href="cart.html" class="" target="_blank" rel="noopener noreferrer">Shopping Cart</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Customer Care</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="about.html" class="" target="_blank" rel="noopener noreferrer">About &amp; Contact</a></li>
+                        <li><a href="profile.html" class="" target="_blank" rel="noopener noreferrer">My Profile &amp; Orders</a></li>
+                        <li><a href="login.html" class="" target="_blank" rel="noopener noreferrer">Login / Register</a></li>
+                        <li>Free Shipping Over $100</li>
+                        <li>30-Day Easy Returns</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Contact</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li>120 Trang Tien, Hanoi</li>
+                        <li>contact@linhboutique.com</li>
+                        <li>+84 123 456 789</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center small text-secondary">
+                <span>© 2026 Linh Boutique. All rights reserved.</span>
+                <span>Minimalist Fashion Store</span>
+            </div>
+        </div>
+    </footer>
+
+<div class="modal fade" id="authNoticeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Login Required</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="auth-notice-text" class="mb-0 text-secondary">Please log in to add items to your cart and place orders.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <a href="login.html" id="btn-auth-notice-login" class="btn btn-boutique btn-sm">Go to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/product-detail.js"></script>
+    <script src="js/search-filter.js"></script>
+    <script src="js/forms.js"></script>
+</body>
+</html>

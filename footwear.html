@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footwear Collection | Linh Boutique</title>
+    <meta name="description" content="Explore everyday sneakers, suede Chelsea boots, and leather loafers at Linh Boutique.">
+    <meta name="author" content="Linh Boutique">
+    <meta name="robots" content="index, follow">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="top-bar">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>Free standard shipping on all orders over $100</div>
+                <div class="d-flex gap-3">
+                    <span><i class="fa-regular fa-envelope me-1"></i>contact@linhboutique.com</span>
+                    <span><i class="fa-solid fa-phone me-1"></i>+84 123 456 789</span>
+                </div>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">Linh Boutique</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="clothing.html">Clothing</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="footwear.html">Footwear</a></li>
+                        <li class="nav-item"><a class="nav-link" href="accessories.html">Accessories</a></li>
+                        <li class="nav-item"><a class="nav-link" href="about.html">About &amp; Contact</a></li>
+                    </ul>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form id="global-search-form" class="input-group input-group-sm navbar-search-form" role="search">
+                            <input type="text" id="global-search-input" class="form-control" placeholder="Search keyword..." aria-label="Search products">
+                            <button type="submit" class="btn btn-outline-boutique" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </form>
+                        <div id="guest-actions" class="d-flex align-items-center gap-2">
+                            <a href="login.html" class="btn btn-outline-boutique btn-sm">Login</a>
+                            <a href="register.html" class="btn btn-boutique btn-sm py-1 px-3">Register</a>
+                        </div>
+                        <div id="user-actions" class="d-none align-items-center gap-2">
+                            <a href="profile.html" class="btn btn-outline-boutique btn-sm d-inline-flex align-items-center gap-1" title="View My Profile">
+                                <i class="fa-regular fa-user"></i><span id="display-username">User</span>
+                            </a>
+                            <button type="button" id="btn-logout" class="btn btn-outline-danger btn-sm">Logout</button>
+                        </div>
+                        <a href="cart.html" id="btn-open-cart" class="btn btn-outline-boutique btn-sm position-relative" aria-label="Shopping Cart">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+            <section class="page-header">
+                <div class="container">
+                    <span class="hero-subtitle">Linh Boutique Footwear</span>
+                    <h1 class="h2 fw-bold mt-1 mb-2">Footwear Collection</h1>
+                    <p class="text-secondary mb-0">Breathable sneakers, handcrafted Chelsea boots, and polished leather loafers built for comfort.</p>
+                </div>
+            </section>
+            <section class="py-5">
+                <div class="container">
+                    <div class="filter-toolbar mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                            <div id="footwear-filter-buttons" class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-boutique btn-sm active" data-subcategory="all">All Footwear</button>
+                                <button type="button" class="btn btn-outline-boutique btn-sm" data-subcategory="sneakers">Sneakers</button>
+                                <button type="button" class="btn btn-outline-boutique btn-sm" data-subcategory="boots">Boots</button>
+                                <button type="button" class="btn btn-outline-boutique btn-sm" data-subcategory="loafers">Loafers</button>
+                            </div>
+                            <span id="footwear-result-count" class="small text-secondary fw-semibold">Showing 8 of 8 products</span>
+                        </div>
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <input type="text" id="search-footwear" class="form-control form-control-sm" placeholder="Search footwear by keyword...">
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <select id="price-filter-footwear" class="form-select form-select-sm" aria-label="Filter footwear by price">
+                                    <option value="all">Price: All</option>
+                                    <option value="under-70">Under $70</option>
+                                    <option value="70-120">$70 – $120</option>
+                                    <option value="over-120">Over $120</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <select id="sort-footwear" class="form-select form-select-sm" aria-label="Sort footwear">
+                                    <option value="default">Sort: Featured</option>
+                                    <option value="price-asc">Price: Low to High</option>
+                                    <option value="price-desc">Price: High to Low</option>
+                                    <option value="name-asc">Name: A to Z</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" id="reset-footwear-filter" class="btn btn-outline-boutique btn-sm w-100">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="footwear-empty-msg" class="alert alert-light border text-center py-4 d-none">
+                        No footwear items match your current filter. Click Reset to view all items.
+                    </div>
+
+                    <div id="footwear-product-list" class="row g-4">
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="sneakers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Red+Sneakers'" alt="Urban Runner Red Sneakers" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Sneakers</div>
+                                        <h3 class="product-title">Urban Runner Red Sneakers</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$110.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="5" data-price="110">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="boots">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Chelsea+Boots'" alt="Suede Chelsea Ankle Boots" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Boots</div>
+                                        <h3 class="product-title">Suede Chelsea Ankle Boots</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$135.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="6" data-price="135">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="sneakers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Retro+Sneakers'" alt="Retro Court Leather Sneakers" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Sneakers</div>
+                                        <h3 class="product-title">Retro Court Leather Sneakers</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$95.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="7" data-price="95">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="sneakers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Pastel+Trainers'" alt="Minimalist Pastel Trainers" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Sneakers</div>
+                                        <h3 class="product-title">Minimalist Pastel Trainers</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$105.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="8" data-price="105">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="boots">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Lace+Boots'" alt="Full-Grain Leather Lace Boots" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Boots</div>
+                                        <h3 class="product-title">Full-Grain Leather Lace Boots</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$160.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="17" data-price="160">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="loafers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Penny+Loafers'" alt="Classic Penny Leather Loafers" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Loafers</div>
+                                        <h3 class="product-title">Classic Penny Leather Loafers</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$118.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="18" data-price="118">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="sneakers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Canvas+Low-Top'" alt="Everyday Canvas Low-Top Shoes" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Sneakers</div>
+                                        <h3 class="product-title">Everyday Canvas Low-Top Shoes</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$65.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="19" data-price="65">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="col-sm-6 col-lg-3 product-item" data-subcategory="loafers">
+                            <article class="product-card h-100 d-flex flex-column">
+                                <div class="product-img-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.src='https://placehold.co/600x600/f3f0ec/16191c?text=Suede+Loafers'" alt="Suede Tassel Driving Loafers" loading="lazy">
+                                <span class="product-view-badge"><i class="fa-regular fa-eye me-1"></i>View Details</span></div>
+                                <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
+                                    <div>
+                                        <div class="product-category">Loafers</div>
+                                        <h3 class="product-title">Suede Tassel Driving Loafers</h3>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="product-price">$125.00</span>
+                                        <button type="button" class="btn btn-outline-boutique btn-sm btn-add-cart" data-id="20" data-price="125">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        
+    </main>
+
+<footer class="footer-section">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-secondary">
+                <div class="col-lg-4">
+                    <h2 class="h5 text-white fw-bold text-uppercase mb-3" style="letter-spacing: 2px;">Linh Boutique</h2>
+                    <p class="small mb-0">Minimalist clothing, footwear, and everyday accessories designed for comfort and timeless style.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h3 class="h6 text-white fw-semibold mb-3">Shop</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="clothing.html" class="" target="_blank" rel="noopener noreferrer">Clothing</a></li>
+                        <li><a href="footwear.html" class="" target="_blank" rel="noopener noreferrer">Footwear</a></li>
+                        <li><a href="accessories.html" class="" target="_blank" rel="noopener noreferrer">Accessories</a></li>
+                        <li><a href="search.html" class="" target="_blank" rel="noopener noreferrer">Search Products</a></li>
+                        <li><a href="cart.html" class="" target="_blank" rel="noopener noreferrer">Shopping Cart</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Customer Care</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="about.html" class="" target="_blank" rel="noopener noreferrer">About &amp; Contact</a></li>
+                        <li><a href="profile.html" class="" target="_blank" rel="noopener noreferrer">My Profile &amp; Orders</a></li>
+                        <li><a href="login.html" class="" target="_blank" rel="noopener noreferrer">Login / Register</a></li>
+                        <li>Free Shipping Over $100</li>
+                        <li>30-Day Easy Returns</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h3 class="h6 text-white fw-semibold mb-3">Contact</h3>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li>120 Trang Tien, Hanoi</li>
+                        <li>contact@linhboutique.com</li>
+                        <li>+84 123 456 789</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center small text-secondary">
+                <span>© 2026 Linh Boutique. All rights reserved.</span>
+                <span>Minimalist Fashion Store</span>
+            </div>
+        </div>
+    </footer>
+
+<div class="modal fade" id="authNoticeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Login Required</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="auth-notice-text" class="mb-0 text-secondary">Please log in to add items to your cart and place orders.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <a href="login.html" id="btn-auth-notice-login" class="btn btn-boutique btn-sm">Go to Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/product-detail.js"></script>
+    <script src="js/search-filter.js"></script>
+    <script src="js/forms.js"></script>
+</body>
+</html>
