@@ -381,10 +381,16 @@ var DEFAULT_USERS = [
 // 2. Đọc & Ghi localStorage (dùng JSON vì localStorage chỉ lưu được chuỗi văn bản)
 function readStorage(key, defaultValue) {
     var raw = localStorage.getItem(key);
-    if (!raw) return defaultValue;
-    try {
+    if (!raw) 
+    {
+        return defaultValue;
+    }
+    try 
+    {
         return JSON.parse(raw);
-    } catch (err) {
+    } 
+    catch (err) 
+    {
         return defaultValue;
     }
 }
@@ -392,12 +398,7 @@ function readStorage(key, defaultValue) {
 function writeStorage(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
 }
-/**
- * Hàm này có tác dụng là để ghi dữ liệu vào LocalStorage, với 2 tham số chính là key nhiệm vụ của key là ghi lại chuỗi đã được đặt tên như là 
- * một quy ước để lưu trữ dữ liệu ví dụ như linh_boutique_users dùng để lưu tài khoản, value có nhiệm vụ là lưu lại cái sự kiện của các nút bấm 
- * như đăng ký, đăng nhập và nó sẽ thường là một mảng hoặc một object
- * tiếp theo gọi tới kho lưu trữ dữ liệu thêm vào đó là 1 lệnh để lưu vào kho lưu trữ. 
- */
+
 
 // 3. Tìm 1 sản phẩm theo ID (không thấy thì trả món đầu tiên để web không bị lỗi)
 function getProductById(id) {
@@ -411,9 +412,13 @@ function getProductById(id) {
 
 // 4. Quản lý danh sách tài khoản và phiên đang đăng nhập
 function getUsers() {
-    var list = readStorage("linhboutique_users", DEFAULT_USERS);
-    return (Array.isArray(list) && list.length > 0) ? list : DEFAULT_USERS.slice();
+    var list = readStorage("linhboutique_users", null);
+    if (!list || list.length === 0) {
+        return DEFAULT_USERS;
+    }
+    return list;
 }
+
 
 function saveUsers(list) {
     writeStorage("linhboutique_users", list);
@@ -492,7 +497,7 @@ function normalizePhone(phone) {
 
 
 function isValidPhone(phone) {
-    phone = normalizePhone(phone);
+    phone = normalizePhone(phone).trim();
 
     // Phải đúng 10 ký tự và bắt đầu bằng số "0"
     if (phone.length !== 10 || phone[0] !== "0") return false;
@@ -513,7 +518,7 @@ function isValidPhone(phone) {
 
 // Địa chỉ phải dài ít nhất 5 ký tự và chứa ít nhất 1 chữ cái (chặn nhập số rác như "1" hay "12345")
 function isValidAddress(address) {
-    var text = String(address || "").trim();
+    var text = String(address || "").trim().toLowerCase();
     if (text.length < 5) return false;
 
 // 2. Duyệt từng ký tự: chỉ cần tìm thấy 1 chữ cái trong bảng a-z là cho qua

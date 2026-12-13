@@ -68,7 +68,12 @@ function renderProfile() {
     for (var j = 0; j < myOrders.length; j++) {
         var ord = myOrders[j];
         var itemsHtml = "";
-        var listItems = Array.isArray(ord.items) ? ord.items : [];
+        var listItems;
+        if (Array.isArray(ord.items)) {
+            listItems = ord.items;
+        } else {
+            listItems = [];
+        }
         for (var k = 0; k < listItems.length; k++) {
             var it = listItems[k];
             itemsHtml += '<li class="small text-secondary">' + it.quantity + ' x ' + it.name +

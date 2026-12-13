@@ -6,21 +6,30 @@
 function getCart() {
     var key = getCartKey();
     if (!key) return [];
+
     var data = readStorage(key, []);
-    return Array.isArray(data) ? data : [];
+    if (Array.isArray(data)) {
+        return data;
+    }
+    return [];
 }
 
 function saveCart(cart) {
     var key = getCartKey();
-    if (key) writeStorage(key, cart);
+    if (key) {
+        writeStorage(key, cart);
+    }
 }
 
-// 2. Chốt chặn đăng nhập trước khi mua hàng (chưa đăng nhập chỉ hiện Modal nhắc)
+// 2. Chốt chặn đăng nhập trước khi mua hàng (chưa đăng nhập thì hiện thông báo nhắc)
 function requireLogin(actionText) {
     var user = getCurrentUser();
-    if (user && user.id) return true;
-    showLoginModal("Please log in to " + actionText + ".");
-    return false;
+    if (user) {
+        return true;
+    } else {
+        showLoginModal("Please log in to " + actionText + ".");
+        return false;
+    }
 }
 
 // 3. Thêm sản phẩm vào giỏ (gộp số lượng nếu trùng cả ID + Size + Màu)
@@ -30,12 +39,14 @@ function addToCart(productId, size, color, qty) {
     var product = getProductById(productId);
     var cart = getCart();
 
-    var finalSize = size || (Array.isArray(product.sizes) ? product.sizes[0] : "Standard");
-    var finalColor = color || (Array.isArray(product.colors) ? product.colors[0] : "Default");
-    var finalQty = (qty && qty > 0) ? qty : 1;
+    // Có truyền size/màu/số lượng thì lấy, không truyền thì lấy mặc định đầu tiên
+    var finalSize = size || product.sizes[0];
+    var finalColor = color || product.colors[0];
+    var finalQty = qty || 1;
+
     var cartKey = product.id + "_" + finalSize + "_" + finalColor;
 
-    // Nếu biến thể này đã có trong giỏ thì cộng dồn số lượng, chưa có thì thêm dòng mới
+    // Kiểm tra món này (đúng ID + Size + Màu) đã có trong giỏ chưa
     var found = null;
     for (var i = 0; i < cart.length; i++) {
         if (cart[i].cartKey === cartKey) {
@@ -80,13 +91,16 @@ function quickAddToCart(productId, btn) {
 // 4. Tăng/giảm số lượng (+1 / -1); nếu giảm về 0 thì tự xóa khỏi giỏ
 function changeQty(cartKey, delta) {
     if (!requireLogin("update your cart")) return;
+
     var cart = getCart();
     var newCart = [];
 
     for (var i = 0; i < cart.length; i++) {
         if (cart[i].cartKey === cartKey) {
             cart[i].quantity += delta;
-            if (cart[i].quantity > 0) newCart.push(cart[i]);
+            if (cart[i].quantity > 0) {
+                newCart.push(cart[i]);
+            }
         } else {
             newCart.push(cart[i]);
         }
@@ -99,11 +113,14 @@ function changeQty(cartKey, delta) {
 // 5. Xóa hẳn 1 sản phẩm khỏi giỏ hàng
 function removeFromCart(cartKey) {
     if (!requireLogin("update your cart")) return;
+
     var cart = getCart();
     var newCart = [];
 
     for (var i = 0; i < cart.length; i++) {
-        if (cart[i].cartKey !== cartKey) newCart.push(cart[i]);
+        if (cart[i].cartKey !== cartKey) {
+            newCart.push(cart[i]);
+        }
     }
 
     saveCart(newCart);
@@ -124,7 +141,9 @@ function renderCart() {
     }
 
     var navBadge = document.getElementById("cart-count");
-    if (navBadge) navBadge.innerText = totalItems;
+    if (navBadge) {
+        navBadge.innerText = totalItems;
+    }
 
     // Nếu không phải trang cart.html thì dừng ở đây
     var container = document.getElementById("cart-items-container");
@@ -143,13 +162,20 @@ function renderCart() {
     if (guestView) guestView.classList.add("d-none");
     if (authView) authView.classList.remove("d-none");
 
-    // Tính phí ship: đơn >= $100 miễn phí, dưới $100 tính $10
-    var shipping = (subtotal > 0 && subtotal < 100) ? 10 : 0;
+    // Tính phí ship: đơn từ $100 miễn phí, dưới $100 tính $10
+    var shipping = 0;
+    if (subtotal > 0 && subtotal < 100) {
+        shipping = 10;
+    }
     var grandTotal = subtotal + shipping;
 
     document.getElementById("cart-page-count").innerText = totalItems;
     document.getElementById("cart-subtotal").innerText = "$" + subtotal.toFixed(2);
-    document.getElementById("cart-shipping").innerText = (subtotal >= 100) ? "Free" : "$" + shipping.toFixed(2);
+    if (subtotal >= 100) {
+        document.getElementById("cart-shipping").innerText = "Free";
+    } else {
+        document.getElementById("cart-shipping").innerText = "$" + shipping.toFixed(2);
+    }
     document.getElementById("cart-total-price").innerText = "$" + grandTotal.toFixed(2);
 
     // Tự điền sẵn thông tin khách hàng vào form thanh toán nếu đang trống
@@ -200,96 +226,130 @@ function renderCart() {
 renderCart();
 
 // 7. Gắn sự kiện cho các nút "Add to Cart" ngoài Trang chủ và 3 trang Danh mục
+function handleQuickAddClick(event) {
+    var btn = event.currentTarget;
+    quickAddToCart(btn.dataset.id, btn);
+}
+
 var addBtns = document.querySelectorAll(".btn-add-cart");
 for (var b = 0; b < addBtns.length; b++) {
-    addBtns[b].addEventListener("click", function() {
-        quickAddToCart(this.getAttribute("data-id"), this);
-    });
+    addBtns[b].addEventListener("click", handleQuickAddClick);
 }
 
 // 8. Nút "Clear Cart" xóa toàn bộ giỏ hàng
-var btnClear = document.getElementById("btn-clear-cart");
-if (btnClear) {
-    btnClear.addEventListener("click", function() {
-        if (!requireLogin("clear your cart")) return;
-        saveCart([]);
-        renderCart();
-    });
+function handleClearCart() {
+    if (!requireLogin("clear your cart")) return;
+    saveCart([]);
+    renderCart();
 }
 
-// 9. Xử lý Form Thanh toán: kiểm tra dữ liệu, sinh mã đơn LB-XXXXX và lưu lịch sử
+var btnClear = document.getElementById("btn-clear-cart");
+if (btnClear) {
+    btnClear.addEventListener("click", handleClearCart);
+}
+
+// 9. Xử lý Form Thanh toán: kiểm tra dữ liệu, sinh mã đơn LB-... và lưu lịch sử
+function handleCheckoutSubmit(event) {
+    event.preventDefault();
+    if (!requireLogin("place an order")) return;
+
+    var cart = getCart();
+    var errorBox = document.getElementById("checkout-error");
+    if (cart.length === 0) {
+        errorBox.classList.remove("d-none");
+        errorBox.innerText = "Your cart is empty! Please add products first.";
+        return;
+    }
+
+    var name = document.getElementById("checkout-name").value.trim();
+    var email = document.getElementById("checkout-email").value.trim();
+    var phone = document.getElementById("checkout-phone").value.trim();
+    var address = document.getElementById("checkout-address").value.trim();
+    var payment = document.getElementById("checkout-payment").value;
+
+    var ok = true;
+    if (name.length < 2) {
+        showError("checkout-name", "Please enter your full name.");
+        ok = false;
+    } else {
+        showError("checkout-name", "");
+    }
+
+    if (!isValidEmail(email)) {
+        showError("checkout-email", "Please enter a valid @gmail.com address.");
+        ok = false;
+    } else {
+        showError("checkout-email", "");
+    }
+
+    if (!isValidPhone(phone)) {
+        showError("checkout-phone", "Phone must be 10 digits starting with 0 (or +84).");
+        ok = false;
+    } else {
+        showError("checkout-phone", "");
+    }
+
+    if (!isValidAddress(address)) {
+        showError("checkout-address", "Address must be at least 5 characters and include letters.");
+        ok = false;
+    } else {
+        showError("checkout-address", "");
+    }
+
+    if (!ok) {
+        errorBox.classList.remove("d-none");
+        errorBox.innerText = "Please fix the highlighted fields above.";
+        return;
+    }
+    errorBox.classList.add("d-none");
+
+    // Tính tổng hóa đơn và tạo mã đơn duy nhất bằng Date.now()
+    var subtotal = 0;
+    var totalQty = 0;
+    for (var i = 0; i < cart.length; i++) {
+        subtotal += cart[i].price * cart[i].quantity;
+        totalQty += cart[i].quantity;
+    }
+
+    var shipping = 0;
+    if (subtotal > 0 && subtotal < 100) {
+        shipping = 10;
+    }
+    var finalTotal = subtotal + shipping;
+    var orderCode = "LB-" + Date.now();
+
+    // Lưu đơn hàng gắn với userId vào linhboutique_orders
+    var user = getCurrentUser();
+    var orders = readStorage("linhboutique_orders", []);
+    orders.unshift({
+        orderCode: orderCode,
+        date: new Date().toLocaleString("en-US"),
+        userId: user.id,
+        customerName: name,
+        paymentMethod: payment,
+        items: cart,
+        total: finalTotal,
+        status: "Confirmed"
+    });
+    writeStorage("linhboutique_orders", orders);
+
+    // Hiện biên lai xác nhận và xóa sạch giỏ hàng
+    var receipt = document.getElementById("order-confirmation");
+    receipt.classList.remove("d-none");
+    receipt.innerHTML =
+        '<h3 class="h5 fw-bold mb-2"><i class="fa-solid fa-circle-check me-2"></i>Order Placed Successfully!</h3>' +
+        '<p class="mb-1"><strong>Order Code:</strong> ' + orderCode + '</p>' +
+        '<p class="mb-1"><strong>Customer:</strong> ' + name + ' (' + phone + ')</p>' +
+        '<p class="mb-1"><strong>Address:</strong> ' + address + '</p>' +
+        '<p class="mb-0"><strong>Total Paid (' + totalQty + ' items):</strong> $' + finalTotal.toFixed(2) + '</p>';
+
+    saveCart([]);
+    checkoutForm.reset();
+    renderCart();
+    window.scrollTo(0, 0);
+}
+
 var checkoutForm = document.getElementById("checkout-form");
 if (checkoutForm) {
-    checkoutForm.addEventListener("submit", function(event) {
-        event.preventDefault();
-        if (!requireLogin("place an order")) return;
-
-        var cart = getCart();
-        var errorBox = document.getElementById("checkout-error");
-        if (cart.length === 0) {
-            errorBox.classList.remove("d-none");
-            errorBox.innerText = "Your cart is empty! Please add products first.";
-            return;
-        }
-
-        var name = document.getElementById("checkout-name").value.trim();
-        var email = document.getElementById("checkout-email").value.trim();
-        var phone = document.getElementById("checkout-phone").value.trim();
-        var address = document.getElementById("checkout-address").value.trim();
-        var payment = document.getElementById("checkout-payment").value;
-
-        var ok = true;
-        if (name.length < 2)      { showError("checkout-name", "Please enter your full name."); ok = false; }       else { showError("checkout-name", ""); }
-        if (!isValidEmail(email)) { showError("checkout-email", "Please enter a valid @gmail.com address."); ok = false; }       else { showError("checkout-email", ""); }
-        if (!isValidPhone(phone)) { showError("checkout-phone", "Phone must be 10 digits starting with 0 (or +84)."); ok = false; } else { showError("checkout-phone", ""); }
-        if (!isValidAddress(address)) { showError("checkout-address", "Address must be at least 5 characters and include letters."); ok = false; } else { showError("checkout-address", ""); }
-
-        if (!ok) {
-            errorBox.classList.remove("d-none");
-            errorBox.innerText = "Please fix the highlighted fields above.";
-            return;
-        }
-        errorBox.classList.add("d-none");
-
-        // Tính tổng hóa đơn và tạo mã đơn ngẫu nhiên
-        var subtotal = 0;
-        var totalQty = 0;
-        for (var i = 0; i < cart.length; i++) {
-            subtotal += cart[i].price * cart[i].quantity;
-            totalQty += cart[i].quantity;
-        }
-        var shipping = (subtotal > 0 && subtotal < 100) ? 10 : 0;
-        var finalTotal = subtotal + shipping;
-        var orderCode = "LB-" + Math.floor(10000 + Math.random() * 90000);
-
-        // Lưu đơn hàng gắn với userId vào linhboutique_orders
-        var user = getCurrentUser();
-        var orders = readStorage("linhboutique_orders", []);
-        orders.unshift({
-            orderCode: orderCode,
-            date: new Date().toLocaleString("en-US"),
-            userId: user.id,
-            customerName: name,
-            paymentMethod: payment,
-            items: cart,
-            total: finalTotal,
-            status: "Confirmed"
-        });
-        writeStorage("linhboutique_orders", orders);
-
-        // Hiện biên lai xác nhận và xóa sạch giỏ hàng
-        var receipt = document.getElementById("order-confirmation");
-        receipt.classList.remove("d-none");
-        receipt.innerHTML =
-            '<h3 class="h5 fw-bold mb-2"><i class="fa-solid fa-circle-check me-2"></i>Order Placed Successfully!</h3>' +
-            '<p class="mb-1"><strong>Order Code:</strong> ' + orderCode + '</p>' +
-            '<p class="mb-1"><strong>Customer:</strong> ' + name + ' (' + phone + ')</p>' +
-            '<p class="mb-1"><strong>Address:</strong> ' + address + '</p>' +
-            '<p class="mb-0"><strong>Total Paid (' + totalQty + ' items):</strong> $' + finalTotal.toFixed(2) + '</p>';
-
-        saveCart([]);
-        checkoutForm.reset();
-        renderCart();
-        window.scrollTo(0, 0);
-    });
+    checkoutForm.addEventListener("submit", handleCheckoutSubmit);
 }

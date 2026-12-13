@@ -5,17 +5,31 @@
 // 1. Đổi thanh Navbar theo trạng thái: Khách (Login/Register) hay Thành viên (Tên + Logout)
 function updateNavbarAuth() {
     var user = getCurrentUser();
-    var guestBox = document.getElementById("guest-actions"); // Đây là 
+    var guestBox = document.getElementById("guest-actions");
     var userBox = document.getElementById("user-actions");
     var nameEl = document.getElementById("display-username");
 
+    // Kiểm tra an toàn 1 lần duy nhất ở đầu hàm (thiếu thẻ nào thì dừng luôn tránh crash)
+    if (!guestBox || !userBox || !nameEl) 
+    {
+        return;
+    }
+
+    // Dưới đây phẳng lì, chỉ còn đúng 1 cặp if / else!
     if (user && user.username) {
-        if (guestBox) { guestBox.classList.add("d-none"); guestBox.classList.remove("d-flex"); }
-        if (userBox)  { userBox.classList.remove("d-none"); userBox.classList.add("d-flex"); }
-        if (nameEl)   { nameEl.innerText = user.username; }
+        guestBox.classList.add("d-none");
+        guestBox.classList.remove("d-flex");
+
+        userBox.classList.remove("d-none");
+        userBox.classList.add("d-flex");
+
+        nameEl.innerText = user.username;
     } else {
-        if (guestBox) { guestBox.classList.remove("d-none"); guestBox.classList.add("d-flex"); }
-        if (userBox)  { userBox.classList.add("d-none"); userBox.classList.remove("d-flex"); }
+        guestBox.classList.remove("d-none");
+        guestBox.classList.add("d-flex");
+
+        userBox.classList.add("d-none");
+        userBox.classList.remove("d-flex");
     }
 }
 
@@ -28,7 +42,9 @@ function logout() {
 // Chạy ngay khi vừa mở trang
 updateNavbarAuth();
 var btnLogout = document.getElementById("btn-logout");
-if (btnLogout) btnLogout.addEventListener("click", logout);
+if (btnLogout) {
+    btnLogout.addEventListener("click", logout);
+}
 
 // 3. Nút con mắt ẩn / hiện mật khẩu trên trang Login và Register
 function setupEye(inputId) {
@@ -64,118 +80,143 @@ setupEye("register-confirm-password");
  */
 
 // 4. Xử lý Form Đăng ký (register.html)
+// 4. Xử lý Form Đăng ký (register.html)
+// 4. Xử lý Form Đăng ký (register.html)
 var registerForm = document.getElementById("register-form");
-if (registerForm) {
-    registerForm.addEventListener("submit", function(event) {
-        event.preventDefault();
 
-        var username = document.getElementById("register-username").value.trim();
-        var email = document.getElementById("register-email").value.trim().toLowerCase();
-        var phone = document.getElementById("register-phone").value.trim();
-        var password = document.getElementById("register-password").value;
-        var confirm = document.getElementById("register-confirm-password").value;
-        var agreed = document.getElementById("register-terms").checked;
+function handleRegisterSubmit(event) {
+    event.preventDefault();
 
-        // Kiểm tra trùng Email và trùng SĐT (Họ tên được phép giống nhau)
-        var users = getUsers();
-        var emailTaken = false;
-        var phoneTaken = false;
-        var cleanPhone = normalizePhone(phone);
+    // --- BƯỚC 1: Lấy dữ liệu 6 ô người dùng nhập ---
+    var username = document.getElementById("register-username").value.trim();
+    var email    = document.getElementById("register-email").value.trim().toLowerCase();
+    var phone    = document.getElementById("register-phone").value.trim();
+    var password = document.getElementById("register-password").value;
+    var confirm  = document.getElementById("register-confirm-password").value;
+    var agreed   = document.getElementById("register-terms").checked;
 
-        for (var j = 0; j < users.length; j++) {
-            if (users[j].email.toLowerCase() === email) emailTaken = true;
-            if (cleanPhone !== "" && normalizePhone(users[j].phone) === cleanPhone) phoneTaken = true;
+    // --- BƯỚC 2: Dò xem Email hoặc SĐT có bị trùng với tài khoản cũ không ---
+    var users = getUsers();
+    var emailTaken = false;
+    var phoneTaken = false;
+    var cleanPhone = normalizePhone(phone);
+
+    for (var j = 0; j < users.length; j++) {
+        if (users[j].email.toLowerCase() === email) 
+        {
+            emailTaken = true;
         }
-
-        // Kiểm tra hợp lệ từng ô nhập
-        var ok = true;
-
-        if (username.length < 2) { showError("register-username", "Name must be at least 2 characters."); ok = false; }
-        else                     { showError("register-username", ""); }
-
-        if (!isValidEmail(email)) { showError("register-email", "Please enter a valid @gmail.com address."); ok = false; }
-        else if (emailTaken)      { showError("register-email", "This email is already registered."); ok = false; }
-        else                      { showError("register-email", ""); }
-
-        if (phone !== "" && !isValidPhone(phone)) { showError("register-phone", "Phone must be 10 digits starting with 0 (or +84)."); ok = false; }
-        else if (phoneTaken)                      { showError("register-phone", "This phone number is already registered."); ok = false; }
-        else                                      { showError("register-phone", ""); }
-
-        if (password.length < 6) { showError("register-password", "Password must be at least 6 characters."); ok = false; }
-        else                     { showError("register-password", ""); }
-
-        if (confirm !== password || confirm === "") { showError("register-confirm-password", "Passwords do not match."); ok = false; }
-        else                                        { showError("register-confirm-password", ""); }
-
-        if (!agreed) { showError("register-terms", "You must agree to the Terms of Service."); ok = false; }
-        else         { showError("register-terms", ""); }
-
-        if (!ok) {
-            showAlert("register-message", "Please fix the errors above.", "danger");
-            return;
+        if (cleanPhone !== "" && normalizePhone(users[j].phone) === cleanPhone) 
+        {
+            phoneTaken = true;
         }
+    }
 
-        // Tạo tài khoản mới có mã userId riêng, lưu lại rồi chuyển sang trang Login
-        users.push({
-            id: "USR-" + Date.now(),
-            username: username,
-            email: email,
-            password: password,
-            phone: phone,
-            address: ""
-        });
-        saveUsers(users);
-        setCurrentUser(null);
+    // --- BƯỚC 3: Kiểm tra hợp lệ 6 ô (sai -> hiện đỏ + ok = false, đúng -> xóa đỏ) ---
+    var ok = true;
 
-        showAlert("register-message", "Account created! Redirecting to Login...", "success");
-        setTimeout(function() {
-            window.location.href = "login.html";
-        }, 800);
+    if (username.length < 2) { showError("register-username", "Name must be at least 2 characters."); ok = false; }
+    else                     { showError("register-username", ""); }
+
+    if (!isValidEmail(email)) { showError("register-email", "Please enter a valid @gmail.com address."); ok = false; }
+    else if (emailTaken)      { showError("register-email", "This email is already registered."); ok = false; }
+    else                      { showError("register-email", ""); }
+
+    if (phone !== "" && !isValidPhone(phone)) { showError("register-phone", "Phone must be 10 digits starting with 0 (or +84)."); ok = false; }
+    else if (phoneTaken)                      { showError("register-phone", "This phone number is already registered."); ok = false; }
+    else                                      { showError("register-phone", ""); }
+
+    if (password.length < 6) { showError("register-password", "Password must be at least 6 characters."); ok = false; }
+    else                     { showError("register-password", ""); }
+
+    if (confirm !== password || confirm === "") { showError("register-confirm-password", "Passwords do not match."); ok = false; }
+    else                                        { showError("register-confirm-password", ""); }
+
+    if (!agreed) { showError("register-terms", "You must agree to the Terms of Service."); ok = false; }
+    else         { showError("register-terms", ""); }
+
+    if (!ok) {
+        showAlert("register-message", "Please fix the errors above.", "danger");
+        return;
+    }
+
+    // --- BƯỚC 4: Hợp lệ hết -> Tạo tài khoản mới, lưu kho và chuyển trang Login ---
+    users.push({
+        id: "USR-" + Date.now(),
+        username: username,
+        email: email,
+        password: password,
+        phone: phone,
+        address: ""
     });
+    saveUsers(users);
+    setCurrentUser(null);
+
+    showAlert("register-message", "Account created! Redirecting to Login...", "success");
+    setTimeout(function() {
+        window.location.href = "login.html";
+    }, 800);
+}
+
+// Khối lệnh gắn sự kiện
+if (registerForm) {
+    registerForm.addEventListener("submit", handleRegisterSubmit);
 }
 
 // 5. Xử lý Form Đăng nhập (login.html)
 var loginForm = document.getElementById("login-form");
+
+function handleLoginSubmit(event) {
+    event.preventDefault();
+
+    var email = document.getElementById("login-email").value.trim().toLowerCase();
+    var password = document.getElementById("login-password").value;
+
+    var ok = true;
+    if (!isValidEmail(email)) {
+        showError("login-email", "Please enter a valid @gmail.com address.");
+        ok = false;
+    } else {
+        showError("login-email", "");
+    }
+
+    if (password.length < 3) {
+        showError("login-password", "Please enter your password.");
+        ok = false;
+    } else {
+        showError("login-password", "");
+    }
+
+    if (!ok) {
+        showAlert("login-message", "Please fix the errors above.", "danger");
+        return;
+    }
+
+    // Tìm tài khoản khớp cả email và mật khẩu
+    var users = getUsers();
+    var foundUser = null;
+    for (var k = 0; k < users.length; k++) {
+        if (users[k].email.toLowerCase() === email && users[k].password === password) {
+            foundUser = users[k];
+            break;
+        }
+    }
+
+    if (!foundUser) {
+        showError("login-password", "Incorrect email or password.");
+        showAlert("login-message", "Invalid login. Demo account: admin@gmail.com / 123", "danger");
+        return;
+    }
+
+    // Lưu phiên đăng nhập và quay về Trang chủ
+    setCurrentUser(foundUser);
+    showAlert("login-message", "Welcome back, " + foundUser.username + "!", "success");
+    setTimeout(function() {
+        window.location.href = "index.html";
+    }, 600);
+}
+
+// Khối lệnh gắn sự kiện
 if (loginForm) {
-    loginForm.addEventListener("submit", function(event) {
-        event.preventDefault();
-
-        var email = document.getElementById("login-email").value.trim().toLowerCase();
-        var password = document.getElementById("login-password").value;
-
-        var ok = true;
-        if (!isValidEmail(email)) { showError("login-email", "Please enter a valid @gmail.com address."); ok = false; }
-        else                      { showError("login-email", ""); }
-
-        if (password.length < 3) { showError("login-password", "Please enter your password."); ok = false; }
-        else                     { showError("login-password", ""); }
-
-        if (!ok) {
-            showAlert("login-message", "Please fix the errors above.", "danger");
-            return;
-        }
-
-        // Tìm tài khoản khớp cả email và mật khẩu
-        var users = getUsers();
-        var foundUser = null;
-        for (var k = 0; k < users.length; k++) {
-            if (users[k].email.toLowerCase() === email && users[k].password === password) {
-                foundUser = users[k];
-                break;
-            }
-        }
-
-        if (!foundUser) {
-            showError("login-password", "Incorrect email or password.");
-            showAlert("login-message", "Invalid login. Demo account: admin@gmail.com / 123", "danger");
-            return;
-        }
-
-        // Lưu phiên đăng nhập và quay về Trang chủ
-        setCurrentUser(foundUser);
-        showAlert("login-message", "Welcome back, " + foundUser.username + "!", "success");
-        setTimeout(function() {
-            window.location.href = "index.html";
-        }, 600);
-    });
+    loginForm.addEventListener("submit", handleLoginSubmit);
 }
