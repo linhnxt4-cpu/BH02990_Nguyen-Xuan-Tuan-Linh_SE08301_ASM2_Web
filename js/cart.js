@@ -44,12 +44,10 @@ function addToCart(productId, size, color, qty) {
     var finalColor = color || product.colors[0];
     var finalQty = qty || 1;
 
-    var cartKey = product.id + "_" + finalSize + "_" + finalColor;
-
-    // Kiểm tra món này (đúng ID + Size + Màu) đã có trong giỏ chưa
+    // Kiểm tra trong giỏ đã có món trùng cả ID, Size và Màu chưa
     var found = null;
     for (var i = 0; i < cart.length; i++) {
-        if (cart[i].cartKey === cartKey) {
+        if (cart[i].id === product.id && cart[i].size === finalSize && cart[i].color === finalColor) {
             found = cart[i];
             break;
         }
@@ -59,7 +57,6 @@ function addToCart(productId, size, color, qty) {
         found.quantity += finalQty;
     } else {
         cart.push({
-            cartKey: cartKey,
             id: product.id,
             name: product.name,
             price: product.price,
@@ -88,37 +85,31 @@ function quickAddToCart(productId, btn) {
     }, 700);
 }
 
-// 4. Tăng/giảm số lượng (+1 / -1); nếu giảm về 0 thì tự xóa khỏi giỏ
-function changeQty(cartKey, delta) {
+// 4. Tăng/giảm số lượng tại vị trí index (+1 hoặc -1); về 0 thì xóa luôn
+function changeQty(index, delta) {
     if (!requireLogin("update your cart")) return;
 
     var cart = getCart();
-    var newCart = [];
+    if (!cart[index]) return;
 
-    for (var i = 0; i < cart.length; i++) {
-        if (cart[i].cartKey === cartKey) {
-            cart[i].quantity += delta;
-            if (cart[i].quantity > 0) {
-                newCart.push(cart[i]);
-            }
-        } else {
-            newCart.push(cart[i]);
-        }
+    cart[index].quantity += delta;
+    if (cart[index].quantity <= 0) {
+        removeFromCart(index);
+        return;
     }
 
-    saveCart(newCart);
+    saveCart(cart);
     renderCart();
 }
 
-// 5. Xóa hẳn 1 sản phẩm khỏi giỏ hàng
-function removeFromCart(cartKey) {
+// 5. Xóa sản phẩm tại vị trí index khỏi giỏ hàng
+function removeFromCart(index) {
     if (!requireLogin("update your cart")) return;
 
     var cart = getCart();
     var newCart = [];
-
     for (var i = 0; i < cart.length; i++) {
-        if (cart[i].cartKey !== cartKey) {
+        if (i !== index) {
             newCart.push(cart[i]);
         }
     }
@@ -211,12 +202,12 @@ function renderCart() {
                 '</div>' +
                 '<div class="d-flex align-items-center gap-3">' +
                     '<div class="d-flex align-items-center gap-2">' +
-                        '<button type="button" class="btn btn-outline-secondary btn-sm qty-btn" onclick="changeQty(\'' + item.cartKey + '\', -1)">-</button>' +
+                        '<button type="button" class="btn btn-outline-secondary btn-sm qty-btn" onclick="changeQty(' + j + ', -1)">-</button>' +
                         '<span class="fw-semibold px-1">' + item.quantity + '</span>' +
-                        '<button type="button" class="btn btn-outline-secondary btn-sm qty-btn" onclick="changeQty(\'' + item.cartKey + '\', 1)">+</button>' +
+                        '<button type="button" class="btn btn-outline-secondary btn-sm qty-btn" onclick="changeQty(' + j + ', 1)">+</button>' +
                     '</div>' +
                     '<div class="fw-bold" style="min-width:72px; text-align:right; color:#9e6d4e;">$' + lineTotal + '</div>' +
-                    '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromCart(\'' + item.cartKey + '\')"><i class="fa-solid fa-trash"></i></button>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromCart(' + j + ')"><i class="fa-solid fa-trash"></i></button>' +
                 '</div>' +
             '</div>';
     }
