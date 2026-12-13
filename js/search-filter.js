@@ -1,8 +1,8 @@
 // =============================================================================
-// FILE 6: js/search-filter.js — Lọc danh mục & Tìm kiếm toàn cửa hàng
+// FILE 6: js/search-filter.js — Lọc danh mục & Tìm kiếm toàn cửa hàng (3 phần gọn)
 // =============================================================================
 
-// 1. Kiểm tra giá có nằm trong khoảng giá người dùng chọn không
+// ====== PHẦN 1: 2 hàm kiểm tra Khoảng giá & Ghép chữ tìm kiếm dùng chung ======
 function matchPrice(price, range) {
     if (range === "under-70") return price < 70;
     if (range === "70-120")   return price >= 70 && price <= 120;
@@ -10,25 +10,13 @@ function matchPrice(price, range) {
     return true;
 }
 
-// 2. Ghép thông tin sản phẩm thành 1 chuỗi chữ thường để tìm kiếm từ khóa
 function buildSearchText(product) {
-    var colorsText = "";
-    if (Array.isArray(product.colors)) {
-        colorsText = product.colors.join(" ");
-    }
-
-    var fullText =
-        (product.name || "") + " " +
-        (product.category || "") + " " +
-        (product.subcategory || "") + " " +
-        (product.material || "") + " " +
-        (product.description || "") + " " +
-        colorsText;
-
-    return fullText.toLowerCase();
+    var text = product.name + " " + product.category + " " + product.subcategory + " " +
+               product.material + " " + product.description + " " + product.colors.join(" ");
+    return text.toLowerCase();
 }
 
-// 3. Bộ lọc dùng chung cho 3 trang: clothing.html, footwear.html, accessories.html
+// ====== PHẦN 2: Bộ lọc trên 3 trang Danh mục (Clothing, Footwear, Accessories) ======
 function initCategoryFilter(prefix) {
     var btnBox = document.getElementById(prefix + "-filter-buttons");
     var listEl = document.getElementById(prefix + "-product-list");
@@ -44,77 +32,47 @@ function initCategoryFilter(prefix) {
     var buttons = btnBox.querySelectorAll("button[data-subcategory]");
     var nodeList = listEl.querySelectorAll(".product-item");
     var items = [];
-    for (var n = 0; n < nodeList.length; n++) {
-        items.push(nodeList[n]);
-    }
+    for (var n = 0; n < nodeList.length; n++) items.push(nodeList[n]);
 
     var activeSub = "all";
 
-    // Các hàm hỗ trợ lấy giá và so sánh khi sắp xếp thẻ sản phẩm
-    function getCardPrice(card) {
-        var btn = card.querySelector(".btn-add-cart");
-        if (!btn) return 0;
-        return Number(btn.dataset.price) || 0;
-    }
-
-    function compareCardPriceAsc(a, b) {
-        return getCardPrice(a) - getCardPrice(b);
-    }
-
-    function compareCardPriceDesc(a, b) {
-        return getCardPrice(b) - getCardPrice(a);
-    }
-
-    function compareCardNameAsc(a, b) {
-        var nameA = a.querySelector(".product-title").innerText.toLowerCase();
-        var nameB = b.querySelector(".product-title").innerText.toLowerCase();
-        if (nameA < nameB) return -1;
-        if (nameA > nameB) return 1;
-        return 0;
-    }
-
     function applyFilter() {
         var keyword = "";
-        if (searchInput) {
-            keyword = searchInput.value.toLowerCase().trim();
-        }
-
+        if (searchInput) keyword = searchInput.value.toLowerCase().trim();
         var priceRange = "all";
-        if (priceSelect) {
-            priceRange = priceSelect.value;
-        }
-
+        if (priceSelect) priceRange = priceSelect.value;
         var sortBy = "default";
-        if (sortSelect) {
-            sortBy = sortSelect.value;
-        }
+        if (sortSelect) sortBy = sortSelect.value;
 
-        // Tạo bản sao mảng thẻ sản phẩm để sắp xếp mà không làm mất thứ tự gốc
+        // Sao chép danh sách thẻ và sắp xếp nếu người dùng chọn
         var sorted = [];
-        for (var k = 0; k < items.length; k++) {
-            sorted.push(items[k]);
-        }
+        for (var k = 0; k < items.length; k++) sorted.push(items[k]);
 
         if (sortBy === "price-asc") {
-            sorted.sort(compareCardPriceAsc);
+            sorted.sort(function(a, b) {
+                return Number(a.querySelector(".btn-add-cart").dataset.price) - Number(b.querySelector(".btn-add-cart").dataset.price);
+            });
         } else if (sortBy === "price-desc") {
-            sorted.sort(compareCardPriceDesc);
+            sorted.sort(function(a, b) {
+                return Number(b.querySelector(".btn-add-cart").dataset.price) - Number(a.querySelector(".btn-add-cart").dataset.price);
+            });
         } else if (sortBy === "name-asc") {
-            sorted.sort(compareCardNameAsc);
+            sorted.sort(function(a, b) {
+                return a.querySelector(".product-title").innerText.localeCompare(b.querySelector(".product-title").innerText);
+            });
         }
 
-        // Ẩn / hiện từng thẻ khớp đồng thời cả 3 điều kiện: danh mục con + từ khóa + giá
+        // Kiểm tra từng thẻ với 3 điều kiện: Danh mục con + Từ khóa + Khoảng giá
         var visible = 0;
         for (var i = 0; i < sorted.length; i++) {
             var card = sorted[i];
             listEl.appendChild(card);
 
-            var sub = card.dataset.subcategory;
             var addBtn = card.querySelector(".btn-add-cart");
             var price = Number(addBtn.dataset.price) || 0;
             var product = getProductById(addBtn.dataset.id);
 
-            var okSub = (activeSub === "all" || sub === activeSub);
+            var okSub = (activeSub === "all" || card.dataset.subcategory === activeSub);
             var okKey = (keyword === "" || buildSearchText(product).includes(keyword));
             var okPrice = matchPrice(price, priceRange);
 
@@ -126,42 +84,26 @@ function initCategoryFilter(prefix) {
             }
         }
 
-        if (countEl) {
-            countEl.innerText = "Showing " + visible + " of " + items.length + " products";
-        }
+        if (countEl) countEl.innerText = "Showing " + visible + " of " + items.length + " products";
         if (emptyEl) {
-            if (visible === 0) {
-                emptyEl.classList.remove("d-none");
-            } else {
-                emptyEl.classList.add("d-none");
-            }
+            if (visible === 0) emptyEl.classList.remove("d-none");
+            else emptyEl.classList.add("d-none");
         }
     }
 
-    // Xử lý khi bấm nút chọn danh mục con
     function handleSubcategoryClick(event) {
         var btn = event.currentTarget;
-        for (var j = 0; j < buttons.length; j++) {
-            buttons[j].classList.remove("active");
-        }
+        for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove("active");
         btn.classList.add("active");
         activeSub = btn.dataset.subcategory;
         applyFilter();
     }
 
-    for (var b = 0; b < buttons.length; b++) {
-        buttons[b].addEventListener("click", handleSubcategoryClick);
-    }
-
-    // Xử lý khi bấm nút Reset bộ lọc
     function handleResetFilter() {
         activeSub = "all";
         for (var j = 0; j < buttons.length; j++) {
-            if (buttons[j].dataset.subcategory === "all") {
-                buttons[j].classList.add("active");
-            } else {
-                buttons[j].classList.remove("active");
-            }
+            if (buttons[j].dataset.subcategory === "all") buttons[j].classList.add("active");
+            else buttons[j].classList.remove("active");
         }
         if (searchInput) searchInput.value = "";
         if (priceSelect) priceSelect.value = "all";
@@ -169,6 +111,7 @@ function initCategoryFilter(prefix) {
         applyFilter();
     }
 
+    for (var b = 0; b < buttons.length; b++) buttons[b].addEventListener("click", handleSubcategoryClick);
     if (searchInput) searchInput.addEventListener("input", applyFilter);
     if (priceSelect) priceSelect.addEventListener("change", applyFilter);
     if (sortSelect)  sortSelect.addEventListener("change", applyFilter);
@@ -179,24 +122,7 @@ initCategoryFilter("clothing");
 initCategoryFilter("footwear");
 initCategoryFilter("accessories");
 
-// Các hàm so sánh sắp xếp dữ liệu sản phẩm trên trang search.html
-function compareProductPriceAsc(a, b) {
-    return a.price - b.price;
-}
-
-function compareProductPriceDesc(a, b) {
-    return b.price - a.price;
-}
-
-function compareProductNameAsc(a, b) {
-    var nameA = a.name.toLowerCase();
-    var nameB = b.name.toLowerCase();
-    if (nameA < nameB) return -1;
-    if (nameA > nameB) return 1;
-    return 0;
-}
-
-// 4. Tìm kiếm toàn cửa hàng trên trang search.html
+// ====== PHẦN 3: Tìm kiếm toàn cửa hàng (Navbar ?q=... & Trang search.html) ======
 function renderSearchPage() {
     var grid = document.getElementById("search-results-grid");
     if (!grid) return;
@@ -207,27 +133,18 @@ function renderSearchPage() {
     var priceRange = document.getElementById("search-page-price").value;
     var sortBy = document.getElementById("search-page-sort").value;
 
-    // Lọc các sản phẩm khớp từ khóa, danh mục và khoảng giá
     var matched = [];
     for (var i = 0; i < productsData.length; i++) {
         var p = productsData[i];
         var okKey = (keyword === "" || buildSearchText(p).includes(keyword));
         var okCat = (category === "all" || p.category === category);
         var okPrice = matchPrice(p.price, priceRange);
-
-        if (okKey && okCat && okPrice) {
-            matched.push(p);
-        }
+        if (okKey && okCat && okPrice) matched.push(p);
     }
 
-    // Sắp xếp kết quả
-    if (sortBy === "price-asc") {
-        matched.sort(compareProductPriceAsc);
-    } else if (sortBy === "price-desc") {
-        matched.sort(compareProductPriceDesc);
-    } else if (sortBy === "name-asc") {
-        matched.sort(compareProductNameAsc);
-    }
+    if (sortBy === "price-asc")  matched.sort(function(a, b) { return a.price - b.price; });
+    if (sortBy === "price-desc") matched.sort(function(a, b) { return b.price - a.price; });
+    if (sortBy === "name-asc")   matched.sort(function(a, b) { return a.name.localeCompare(b.name); });
 
     var summary = document.getElementById("search-summary-text");
     if (keyword !== "") {
@@ -268,24 +185,17 @@ function renderSearchPage() {
     grid.innerHTML = html;
 }
 
-// 5. Thanh tìm kiếm trên Navbar: gửi từ khóa sang trang search.html?q=...
 var navSearchForm = document.getElementById("global-search-form");
 var navSearchInput = document.getElementById("global-search-input");
 
 function handleNavSearchSubmit(event) {
     event.preventDefault();
     var q = "";
-    if (navSearchInput) {
-        q = navSearchInput.value.trim();
-    }
+    if (navSearchInput) q = navSearchInput.value.trim();
     window.location.href = "search.html?q=" + encodeURIComponent(q);
 }
+if (navSearchForm) navSearchForm.addEventListener("submit", handleNavSearchSubmit);
 
-if (navSearchForm) {
-    navSearchForm.addEventListener("submit", handleNavSearchSubmit);
-}
-
-// 6. Khởi chạy trang search.html: đọc ?q= từ URL và gắn sự kiện lọc + nút từ khóa gợi ý
 if (document.getElementById("search-results-grid")) {
     var kwBox = document.getElementById("search-page-keyword");
     var catBox = document.getElementById("search-page-category");
@@ -295,9 +205,7 @@ if (document.getElementById("search-results-grid")) {
 
     function handleResetGlobalSearch() {
         kwBox.value = "";
-        if (navSearchInput) {
-            navSearchInput.value = "";
-        }
+        if (navSearchInput) navSearchInput.value = "";
         catBox.value = "all";
         priBox.value = "all";
         srtBox.value = "default";
@@ -305,8 +213,7 @@ if (document.getElementById("search-results-grid")) {
     }
 
     function handleChipClick(event) {
-        var chip = event.currentTarget;
-        kwBox.value = chip.dataset.keyword;
+        kwBox.value = event.currentTarget.dataset.keyword;
         renderSearchPage();
     }
 
@@ -317,17 +224,13 @@ if (document.getElementById("search-results-grid")) {
     resetAllBtn.addEventListener("click", handleResetGlobalSearch);
 
     var chips = document.querySelectorAll(".keyword-chip");
-    for (var c = 0; c < chips.length; c++) {
-        chips[c].addEventListener("click", handleChipClick);
-    }
+    for (var c = 0; c < chips.length; c++) chips[c].addEventListener("click", handleChipClick);
 
     var params = new URLSearchParams(window.location.search);
     var urlQ = params.get("q");
     if (urlQ) {
         kwBox.value = urlQ;
-        if (navSearchInput) {
-            navSearchInput.value = urlQ;
-        }
+        if (navSearchInput) navSearchInput.value = urlQ;
     }
     renderSearchPage();
 }
