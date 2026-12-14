@@ -178,11 +178,8 @@ function changeQty(index, delta) {
 function removeFromCart(index) {
     if (!requireLogin("update your cart")) return;
     var cart = getCart();
-    var newCart = [];
-    for (var i = 0; i < cart.length; i++) {
-        if (i !== index) newCart.push(cart[i]);
-    }
-    saveCart(newCart);
+    cart.splice(index, 1);
+    saveCart(cart);
     renderCart();
 }
 
@@ -201,54 +198,10 @@ function removeFromCart(index) {
 
 
 // ====== PHẦN 3: Hiển thị số lượng trên Navbar & Vẽ trang Giỏ hàng ======
-function renderCart() {
-    var user = getCurrentUser();
-    var cart = getCart();
 
-    var totalItems = 0;
-    var subtotal = 0;
-    for (var i = 0; i < cart.length; i++) {
-        totalItems += cart[i].quantity;
-        subtotal += cart[i].price * cart[i].quantity;
-    }
-
-    var navBadge = document.getElementById("cart-count");
-    if (navBadge) navBadge.innerText = totalItems;
-
-    var container = document.getElementById("cart-items-container");
-    if (!container) return;
-
-    var guestView = document.getElementById("cart-guest-view");
-    var authView = document.getElementById("cart-auth-view");
-    if (!user || !user.id) {
-        if (guestView) guestView.classList.remove("d-none");
-        if (authView) authView.classList.add("d-none");
-        return;
-    }
-    if (guestView) guestView.classList.add("d-none");
-    if (authView) authView.classList.remove("d-none");
-
-    // Đơn từ $100 miễn phí ship, dưới $100 phí ship $10
-    var shipping = 0;
-    if (subtotal > 0 && subtotal < 100) shipping = 10;
-    var grandTotal = subtotal + shipping;
-
+// 3.1. Khung bên TRÁI: Hiện tổng số món & vẽ danh sách sản phẩm trong giỏ
+function renderCartLeft(container, cart, totalItems) {
     document.getElementById("cart-page-count").innerText = totalItems;
-    document.getElementById("cart-subtotal").innerText = "$" + subtotal.toFixed(2);
-    if (subtotal >= 100) {
-        document.getElementById("cart-shipping").innerText = "Free";
-    } else {
-        document.getElementById("cart-shipping").innerText = "$" + shipping.toFixed(2);
-    }
-    document.getElementById("cart-total-price").innerText = "$" + grandTotal.toFixed(2);
-
-    var nameBox = document.getElementById("checkout-name");
-    if (nameBox && nameBox.value === "") {
-        nameBox.value = user.username || "";
-        document.getElementById("checkout-email").value = user.email || "";
-        document.getElementById("checkout-phone").value = user.phone || "";
-        document.getElementById("checkout-address").value = user.address || "";
-    }
 
     if (cart.length === 0) {
         container.innerHTML =
@@ -286,6 +239,63 @@ function renderCart() {
     container.innerHTML = html;
 }
 
+// 3.2. Khung bên PHẢI: Tính phí ship, tổng hóa đơn & điền sẵn 4 ô thông tin khách
+function renderCartRight(user, subtotal) {
+    var shipping = 0;
+    var shippingText = "$0.00";
+    if (subtotal >= 100) {
+        shippingText = "Free";
+    } else if (subtotal > 0) {
+        shipping = 10;
+        shippingText = "$10.00";
+    }
+    var grandTotal = subtotal + shipping;
+
+    document.getElementById("cart-subtotal").innerText = "$" + subtotal.toFixed(2);
+    document.getElementById("cart-shipping").innerText = shippingText;
+    document.getElementById("cart-total-price").innerText = "$" + grandTotal.toFixed(2);
+
+    var nameBox = document.getElementById("checkout-name");
+    if (nameBox.value === "") {
+        nameBox.value = user.username || "";
+        document.getElementById("checkout-email").value = user.email || "";
+        document.getElementById("checkout-phone").value = user.phone || "";
+        document.getElementById("checkout-address").value = user.address || "";
+    }
+}
+
+// 3.3. Hàm tổng hợp: Cập nhật số trên Navbar, kiểm tra đăng nhập rồi gọi vẽ Trái & Phải
+function renderCart() {
+    var user = getCurrentUser();
+    var cart = getCart();
+
+    var totalItems = 0;
+    var subtotal = 0;
+    for (var i = 0; i < cart.length; i++) {
+        totalItems += cart[i].quantity;
+        subtotal += cart[i].price * cart[i].quantity;
+    }
+
+    var navBadge = document.getElementById("cart-count");
+    if (navBadge) navBadge.innerText = totalItems;
+
+    var container = document.getElementById("cart-items-container");
+    if (!container) return;
+
+    var guestView = document.getElementById("cart-guest-view");
+    var authView = document.getElementById("cart-auth-view");
+    if (!user) {
+        guestView.classList.remove("d-none");
+        authView.classList.add("d-none");
+        return;
+    }
+    guestView.classList.add("d-none");
+    authView.classList.remove("d-none");
+
+    renderCartLeft(container, cart, totalItems);
+    renderCartRight(user, subtotal);
+}
+
 renderCart();
 
 // Gắn sự kiện nút "Add to Cart" ngoài danh sách & nút "Clear Cart"
@@ -307,6 +317,74 @@ function handleClearCart() {
 
 var btnClear = document.getElementById("btn-clear-cart");
 if (btnClear) btnClear.addEventListener("click", handleClearCart);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // ====== PHẦN 4: Xử lý Form Đặt hàng Thanh toán (Checkout) ======
 function handleCheckoutSubmit(event) {
