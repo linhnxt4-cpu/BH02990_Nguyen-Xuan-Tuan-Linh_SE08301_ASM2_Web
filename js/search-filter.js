@@ -16,6 +16,43 @@ function buildSearchText(product) {
     return text.toLowerCase();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // ====== PHẦN 2: Bộ lọc trên 3 trang Danh mục (Clothing, Footwear, Accessories) ======
 function initCategoryFilter(prefix) {
     var btnBox = document.getElementById(prefix + "-filter-buttons");
@@ -44,39 +81,44 @@ function initCategoryFilter(prefix) {
         var sortBy = "default";
         if (sortSelect) sortBy = sortSelect.value;
 
-        // Sao chép danh sách thẻ và sắp xếp nếu người dùng chọn
+        // 1. Sắp xếp danh sách thẻ bằng đổi chỗ cơ bản (dùng dấu > < và biến tạm temp)
         var sorted = [];
         for (var k = 0; k < items.length; k++) sorted.push(items[k]);
 
-        if (sortBy === "price-asc") {
-            sorted.sort(function(a, b) {
-                return Number(a.querySelector(".btn-add-cart").dataset.price) - Number(b.querySelector(".btn-add-cart").dataset.price);
-            });
-        } else if (sortBy === "price-desc") {
-            sorted.sort(function(a, b) {
-                return Number(b.querySelector(".btn-add-cart").dataset.price) - Number(a.querySelector(".btn-add-cart").dataset.price);
-            });
-        } else if (sortBy === "name-asc") {
-            sorted.sort(function(a, b) {
-                return a.querySelector(".product-title").innerText.localeCompare(b.querySelector(".product-title").innerText);
-            });
+        if (sortBy !== "default") {
+            for (var a = 0; a < sorted.length; a++) {
+                for (var b = a + 1; b < sorted.length; b++) {
+                    var pA = getProductById(sorted[a].querySelector(".btn-add-cart").dataset.id);
+                    var pB = getProductById(sorted[b].querySelector(".btn-add-cart").dataset.id);
+                    var needSwap = false;
+
+                    if (sortBy === "price-asc"  && pA.price > pB.price) needSwap = true;
+                    if (sortBy === "price-desc" && pA.price < pB.price) needSwap = true;
+                    if (sortBy === "name-asc"   && pA.name > pB.name)   needSwap = true;
+
+                    if (needSwap) {
+                        var temp = sorted[a];
+                        sorted[a] = sorted[b];
+                        sorted[b] = temp;
+                    }
+                }
+            }
         }
 
-        // Kiểm tra từng thẻ với 3 điều kiện: Danh mục con + Từ khóa + Khoảng giá
+        // 2. Dùng biến cờ ok ẩn / hiện từng thẻ theo 3 điều kiện
         var visible = 0;
         for (var i = 0; i < sorted.length; i++) {
             var card = sorted[i];
             listEl.appendChild(card);
 
-            var addBtn = card.querySelector(".btn-add-cart");
-            var price = Number(addBtn.dataset.price) || 0;
-            var product = getProductById(addBtn.dataset.id);
+            var product = getProductById(card.querySelector(".btn-add-cart").dataset.id);
+            var ok = true;
 
-            var okSub = (activeSub === "all" || card.dataset.subcategory === activeSub);
-            var okKey = (keyword === "" || buildSearchText(product).includes(keyword));
-            var okPrice = matchPrice(price, priceRange);
+            if (activeSub !== "all" && card.dataset.subcategory !== activeSub) ok = false;
+            if (keyword !== "" && !buildSearchText(product).includes(keyword)) ok = false;
+            if (!matchPrice(product.price, priceRange))                        ok = false;
 
-            if (okSub && okKey && okPrice) {
+            if (ok) {
                 card.classList.remove("d-none");
                 visible++;
             } else {
@@ -122,37 +164,114 @@ initCategoryFilter("clothing");
 initCategoryFilter("footwear");
 initCategoryFilter("accessories");
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // ====== PHẦN 3: Tìm kiếm toàn cửa hàng (Navbar ?q=... & Trang search.html) ======
+function sortProducts(list, sortBy) {
+    for (var i = 0; i < list.length; i++) {
+        for (var j = i + 1; j < list.length; j++) {
+            var needSwap = false;
+            if (sortBy === "price-asc"  && list[i].price > list[j].price) needSwap = true;
+            if (sortBy === "price-desc" && list[i].price < list[j].price) needSwap = true;
+            if (sortBy === "name-asc"   && list[i].name > list[j].name)   needSwap = true;
+
+            if (needSwap) {
+                var temp = list[i];
+                list[i] = list[j];
+                list[j] = temp;
+            }
+        }
+    }
+}
+
 function renderSearchPage() {
     var grid = document.getElementById("search-results-grid");
     if (!grid) return;
 
-    var keywordInput = document.getElementById("search-page-keyword");
-    var keyword = keywordInput.value.toLowerCase().trim();
+    // 1. Lấy giá trị 4 ô lọc người dùng đang chọn
+    var keyword = document.getElementById("search-page-keyword").value.toLowerCase().trim();
     var category = document.getElementById("search-page-category").value;
     var priceRange = document.getElementById("search-page-price").value;
     var sortBy = document.getElementById("search-page-sort").value;
 
+    // 2. Dùng biến cờ ok để lọc sản phẩm hợp lệ vào mảng matched
     var matched = [];
     for (var i = 0; i < productsData.length; i++) {
         var p = productsData[i];
-        var okKey = (keyword === "" || buildSearchText(p).includes(keyword));
-        var okCat = (category === "all" || p.category === category);
-        var okPrice = matchPrice(p.price, priceRange);
-        if (okKey && okCat && okPrice) matched.push(p);
+        var ok = true;
+
+        if (keyword !== "" && !buildSearchText(p).includes(keyword)) ok = false;
+        if (category !== "all" && p.category !== category)           ok = false;
+        if (!matchPrice(p.price, priceRange))                        ok = false;
+
+        if (ok) matched.push(p);
     }
 
-    if (sortBy === "price-asc")  matched.sort(function(a, b) { return a.price - b.price; });
-    if (sortBy === "price-desc") matched.sort(function(a, b) { return b.price - a.price; });
-    if (sortBy === "name-asc")   matched.sort(function(a, b) { return a.name.localeCompare(b.name); });
+    // 3. Sắp xếp kết quả
+    sortProducts(matched, sortBy);
 
-    var summary = document.getElementById("search-summary-text");
-    if (keyword !== "") {
-        summary.innerText = 'Found ' + matched.length + ' product(s) for "' + keywordInput.value.trim() + '"';
-    } else {
-        summary.innerText = "Showing " + matched.length + " of " + productsData.length + " products";
-    }
+    // 4. Hiện số lượng sản phẩm tìm thấy
+    document.getElementById("search-summary-text").innerText =
+        "Showing " + matched.length + " of " + productsData.length + " products";
 
+    // 5. Không tìm thấy món nào -> hiện thông báo trống và dừng luôn
     if (matched.length === 0) {
         grid.innerHTML =
             '<div class="col-12"><div class="alert alert-light border text-center py-5">' +
